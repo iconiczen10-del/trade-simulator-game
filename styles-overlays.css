@@ -1,0 +1,136 @@
+/* styles-overlays.css - Trade controls, command line, join screen, and overlays */
+
+.panel-controls {
+  padding: 10px 12px;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.trade-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 700;
+}
+
+.trade-row {
+  display: grid;
+  grid-template-columns: 1fr 78px 78px;
+  gap: 6px;
+}
+
+.btn-buy {
+  background: #166534;
+  border-color: var(--up);
+  color: #ffffff;
+}
+
+.btn-sell {
+  background: #7f1d1d;
+  border-color: var(--down);
+  color: #ffffff;
+}
+
+.cli-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0 8px;
+}
+
+.cli-prompt {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.cli-form input {
+  border: 0;
+  padding: 6px 2px;
+  width: 100%;
+  min-height: 34px;
+  background: transparent;
+}
+
+.cli-form input:focus-visible {
+  outline: none;
+}
+
+.eliminated-banner {
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid var(--down);
+  border-radius: 4px;
+  color: #fecaca;
+  padding: 8px 12px;
+  font-weight: 600;
+}
+
+.join-screen {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.join-card,
+.winner-card {
+  width: 100%;
+  max-width: 380px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.join-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.join-header h1,
+.winner-card h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.join-subtitle,
+.winner-sub,
+.winner-kicker {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.join-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.field-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.form-error {
+  margin: 0;
+  min-height: 18px;
+  color: var(--down);
+  font-size: 12px;
+}
+
+.winner-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 14, 20, 0.82);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 20;
+}

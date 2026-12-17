@@ -1,0 +1,133 @@
+/* styles-dashboard.css - Panels, market list, main chart, and flash animations */
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+
+.panel-head h2 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.panel-sub {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.sub-head {
+  border-top: 1px solid var(--border);
+}
+
+.conn-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+  display: inline-block;
+}
+
+.conn-dot.live {
+  background: var(--up);
+}
+
+.conn-dot.reconnecting {
+  background: var(--warn);
+}
+
+.market-list,
+.holdings-list,
+.board-list,
+.event-feed {
+  overflow-y: auto;
+  flex: 1;
+}
+
+.market-row {
+  display: grid;
+  grid-template-columns: 54px 1fr 64px 56px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.market-row:hover {
+  background: var(--surface-alt);
+}
+
+.market-row.selected {
+  background: #1b2436;
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.market-ticker {
+  font-weight: 700;
+}
+
+.market-price,
+.market-chg {
+  text-align: right;
+}
+
+.spark-canvas {
+  width: 56px;
+  height: 22px;
+  display: block;
+}
+
+.pos {
+  color: var(--up);
+}
+
+.neg {
+  color: var(--down);
+}
+
+.flash-up {
+  animation: flashUp 0.65s ease-out;
+}
+
+.flash-down {
+  animation: flashDown 0.65s ease-out;
+}
+
+@keyframes flashUp {
+  0% { background-color: rgba(34, 197, 94, 0.35); }
+  100% { background-color: transparent; }
+}
+
+@keyframes flashDown {
+  0% { background-color: rgba(239, 68, 68, 0.35); }
+  100% { background-color: transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flash-up,
+  .flash-down {
+    animation: none;
+  }
+}

@@ -1,0 +1,87 @@
+/* styles-layout.css - Responsive dashboard grid, topbar, and mobile breakpoints */
+
+.dashboard-shell {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  height: 100dvh;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 8px;
+  gap: 8px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 8px 12px;
+}
+
+.topbar-brand,
+.topbar-meta,
+.conn-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.brand-title {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.player-tag,
+.meta-item,
+.version-label {
+  color: var(--muted);
+}
+
+.meta-sep {
+  color: var(--border);
+}
+
+.main-grid {
+  display: grid;
+  grid-template-columns: 270px 1fr 310px;
+  gap: 8px;
+  min-height: 0;
+}
+
+.bottom-dock {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 8px;
+  height: 165px;
+}
+
+@media (max-width: 960px) {
+  .dashboard-shell {
+    height: auto;
+    min-height: 100dvh;
+    grid-template-rows: auto;
+  }
+
+  .topbar {
+    flex-wrap: wrap;
+  }
+
+  .main-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bottom-dock {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  input,
+  .btn {
+    min-height: 44px;
+  }
+}

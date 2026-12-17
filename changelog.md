@@ -1,0 +1,15 @@
+<!-- changelog.md - Additive release changelog for the trading game -->
+# Changelog
+
+## v0.2 - 2026-12-16
+- Added static dark-mode trading dashboard front end (`index.html`, `styles-base.css`, `styles-layout.css`, `styles-dashboard.css`, `styles-panels.css`, `styles-overlays.css`, `config.js`, `app.js`) using plain ES modules and system monospace typography.
+- Added WebSocket client with exponential-backoff auto-reconnect and `localStorage` session token recovery (`net.js`), plus `requestAnimationFrame`-batched client state (`store.js`, `events-log.js`).
+- Added high-DPI Canvas line charts and sparklines (`chart.js`, `market-view.js`, `main-chart-view.js`, `portfolio-view.js`), live leaderboard and event feed (`board-view.js`), trade bar (`trade-view.js`), and CLI with history and Tab ticker completion (`commands.js`).
+- Moved Worker command handlers from `commands.js` to `room-actions.js` so root front-end and Worker files remain conflict-free.
+
+## v0.1 - 2026-12-16
+- Added Cloudflare Worker entry (`worker.js`) and configuration (`wrangler.toml`) with Origin validation and WebSocket routing to a single `GameRoom` Durable Object.
+- Added `GameRoom` (`game-room.js`, `commands.js`) using the WebSocket Hibernation API, alarm-driven 2-second ticks, and persistent `ctx.storage` state.
+- Added pure geometric random-walk market engine (`market.js`) using `crypto.getRandomValues` for 6 stocks across 3 sectors with 120-tick history.
+- Added player lifecycle, token reconnection, fee-free whole-share trading, bankruptcy elimination, and 30-second post-round reset (`players.js`, `rules.js`).
+- Added strict JSON message parsing, input bounds validation, and 10 msg/sec per-connection rate limiting (`messages.js`, `rate-limit.js`).

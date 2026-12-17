@@ -1,0 +1,142 @@
+/* styles-panels.css - Chart header, portfolio metrics, leaderboard, and event feed */
+
+.chart-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.chart-title-group {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.chart-title-group h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.chart-price {
+  font-size: 18px;
+  font-weight: 700;
+  padding: 2px 4px;
+  border-radius: 3px;
+}
+
+.chart-range {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.main-canvas-wrap {
+  flex: 1;
+  min-height: 240px;
+  position: relative;
+}
+
+.main-canvas-wrap canvas,
+.worth-canvas-wrap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.metrics-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid var(--border);
+}
+
+.metric-cell {
+  padding: 8px 10px;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.metric-cell:last-child {
+  border-right: 0;
+}
+
+.metric-label {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.metric-value {
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.worth-canvas-wrap {
+  height: 92px;
+  border-bottom: 1px solid var(--border);
+}
+
+.holding-row,
+.board-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.holding-row {
+  width: 100%;
+  border-left: 0;
+  border-right: 0;
+  border-top: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.holding-row:hover {
+  background: var(--surface-alt);
+}
+
+.board-row.is-you {
+  background: #1b2436;
+  font-weight: 700;
+}
+
+.board-row.is-bankrupt {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.empty-note {
+  padding: 10px 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.event-feed {
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.event-line {
+  font-size: 12px;
+  color: var(--text);
+}
+
+.event-line.ev-good {
+  color: var(--up);
+}
+
+.event-line.ev-bad {
+  color: var(--down);
+}
+
+.event-line.ev-info {
+  color: var(--muted);
+}

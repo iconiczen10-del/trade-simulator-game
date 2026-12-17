@@ -1,0 +1,172 @@
+<!-- index.html - Main layout and entry point for the trading game front end -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TickerPit</title>
+    <meta name="description" content="Multiplayer real-time stock trading game." />
+    <meta property="og:title" content="TickerPit" />
+    <meta property="og:description" content="Multiplayer real-time stock trading game." />
+    <meta property="og:type" content="website" />
+    <link rel="stylesheet" href="styles-base.css" />
+    <link rel="stylesheet" href="styles-layout.css" />
+    <link rel="stylesheet" href="styles-dashboard.css" />
+    <link rel="stylesheet" href="styles-panels.css" />
+    <link rel="stylesheet" href="styles-overlays.css" />
+  </head>
+  <body>
+    <main id="join-screen" class="join-screen">
+      <section class="join-card" aria-labelledby="join-title">
+        <div class="join-header">
+          <h1 id="join-title">TickerPit</h1>
+          <span id="join-version" class="version-label"></span>
+        </div>
+        <p class="join-subtitle">Real-time multiplayer stock exchange</p>
+        <div class="conn-row">
+          <span id="join-conn-dot" class="conn-dot"></span>
+          <span id="join-conn-text" class="conn-text">Connecting...</span>
+        </div>
+        <form id="join-form" class="join-form" autocomplete="off">
+          <label for="join-name" class="field-label">Trader name (3-16 characters)</label>
+          <input
+            id="join-name"
+            type="text"
+            minlength="3"
+            maxlength="16"
+            placeholder="e.g. Ace Trader"
+            required
+          />
+          <button id="join-btn" type="submit" class="btn btn-primary">Join Exchange</button>
+          <p id="join-error" class="form-error" role="alert"></p>
+        </form>
+      </section>
+    </main>
+
+    <div id="dashboard-screen" class="dashboard-shell" hidden>
+      <header id="topbar" class="topbar">
+        <div class="topbar-brand">
+          <span class="brand-title">TickerPit</span>
+          <span id="header-player" class="player-tag"></span>
+        </div>
+        <div class="topbar-meta">
+          <span id="header-tick" class="meta-item">Tick 0</span>
+          <span class="meta-sep" aria-hidden="true">/</span>
+          <span class="conn-row">
+            <span id="conn-dot" class="conn-dot"></span>
+            <span id="conn-text" class="conn-text">Connecting...</span>
+          </span>
+          <span class="meta-sep" aria-hidden="true">/</span>
+          <span id="app-version" class="version-label"></span>
+        </div>
+      </header>
+
+      <div id="eliminated-banner" class="eliminated-banner" role="status" hidden>
+        Eliminated — watching mode. Your net worth fell below 10% of starting cash; trading is disabled.
+      </div>
+
+      <section class="main-grid">
+        <aside class="panel panel-market" aria-label="Stocks">
+          <div class="panel-head">
+            <h2>Market</h2>
+            <span class="panel-sub">Click to chart</span>
+          </div>
+          <div id="market-list" class="market-list"></div>
+        </aside>
+
+        <section class="panel panel-chart" aria-label="Price Chart">
+          <div class="chart-head">
+            <div class="chart-title-group">
+              <h2 id="chart-ticker">--</h2>
+              <span id="chart-price" class="chart-price">$0.00</span>
+              <span id="chart-change" class="chart-change">0.00%</span>
+            </div>
+            <div id="chart-range" class="chart-range">H -- / L --</div>
+          </div>
+          <div class="main-canvas-wrap">
+            <canvas id="main-chart"></canvas>
+          </div>
+        </section>
+
+        <aside class="panel panel-right" aria-label="Portfolio and Leaderboard">
+          <div class="panel-head">
+            <h2>Portfolio</h2>
+          </div>
+          <div class="metrics-row">
+            <div class="metric-cell">
+              <span class="metric-label">Cash</span>
+              <span id="portfolio-cash" class="metric-value">$0.00</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Net Worth</span>
+              <span id="portfolio-worth" class="metric-value">$0.00</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Profit</span>
+              <span id="portfolio-profit" class="metric-value">0.00%</span>
+            </div>
+          </div>
+          <div class="worth-canvas-wrap">
+            <canvas id="worth-chart"></canvas>
+          </div>
+          <div id="holdings-list" class="holdings-list"></div>
+
+          <div class="panel-head sub-head">
+            <h2>Leaderboard</h2>
+          </div>
+          <div id="board-list" class="board-list"></div>
+        </aside>
+      </section>
+
+      <footer class="bottom-dock">
+        <section class="panel panel-feed" aria-label="Event Feed">
+          <div class="panel-head">
+            <h2>Event Feed</h2>
+          </div>
+          <div id="event-feed" class="event-feed"></div>
+        </section>
+
+        <section class="panel panel-controls" aria-label="Trade and Command Line">
+          <div class="trade-header">
+            <span id="trade-ticker" class="trade-ticker">--</span>
+            <span id="trade-price" class="trade-price">$0.00</span>
+          </div>
+          <div class="trade-row">
+            <label for="trade-qty" class="sr-only">Quantity</label>
+            <input
+              id="trade-qty"
+              type="number"
+              min="1"
+              max="1000000"
+              step="1"
+              value="10"
+            />
+            <button id="buy-btn" type="button" class="btn btn-buy">Buy</button>
+            <button id="sell-btn" type="button" class="btn btn-sell">Sell</button>
+          </div>
+          <form id="cli-form" class="cli-form" autocomplete="off">
+            <span class="cli-prompt" aria-hidden="true">&gt;</span>
+            <input
+              id="cli-input"
+              type="text"
+              placeholder="buy AERO 10 | sell AERO 5 | select QBIT | help"
+              aria-label="Command line"
+            />
+          </form>
+        </section>
+      </footer>
+    </div>
+
+    <div id="winner-overlay" class="winner-overlay" role="dialog" aria-modal="true" hidden>
+      <div class="winner-card">
+        <p class="winner-kicker">Round Complete</p>
+        <h2 id="winner-name">No Winner</h2>
+        <p class="winner-sub">
+          Waiting for the exchange to reset. You will return to the lobby automatically.
+        </p>
+      </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

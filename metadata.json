@@ -1,0 +1,6 @@
+{
+  "name": "TickerPit",
+  "description": "Multiplayer real-time stock trading game.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
