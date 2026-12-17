@@ -1,6 +1,9 @@
 <!-- changelog.md - Additive release changelog for the trading game -->
 # Changelog
 
+## v0.2.2 - 2026-12-17
+- Connected the front end to the live Worker address.
+
 ## v0.2.1 - 2026-12-17
 - Set the allowed origin for the GitHub Pages site and synced the version number across the Worker and the front end.
 
