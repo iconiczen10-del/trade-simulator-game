@@ -1,11 +1,24 @@
-// events-log.js - Initial state builder and event feed tracker for store.js
+// events-log.js - Initial state builder, event feed, and chat state trackers
 
-import { MAX_EVENTS } from "./config.js";
+import { CHAT_MAX_CLIENT, MAX_EVENTS } from "./config.js";
+
+export function resetSessionState(state, message) {
+  state.joined = false;
+  state.isAdmin = false;
+  state.playerName = "";
+  state.joinError = message;
+  state.phase = "running";
+  state.winner = null;
+  state.you = null;
+  state.worthHistory = [];
+  state.board = [];
+}
 
 export function createInitialState() {
   return {
     connStatus: "connecting",
     joined: false,
+    isAdmin: false,
     playerName: "",
     joinError: "",
     tick: 0,
@@ -19,6 +32,8 @@ export function createInitialState() {
     board: [],
     selectedTicker: "",
     events: [],
+    chatMessages: [],
+    chatResetSeq: 0,
   };
 }
 
@@ -57,4 +72,61 @@ export function createEventsTracker(state, mark) {
   }
 
   return { pushEvent, trackBoard, reset };
+}
+
+export function createChatTracker(state, mark) {
+  let sysSeq = 1;
+
+  function setChatLog(msg) {
+    const list = Array.isArray(msg.messages) ? msg.messages : [];
+    state.chatMessages = list.slice(-CHAT_MAX_CLIENT);
+    state.chatResetSeq += 1;
+    mark("chatlog");
+  }
+
+  function addChatMessage(msg) {
+    state.chatMessages.push({
+      id: msg.id,
+      kind: msg.kind,
+      name: msg.name,
+      text: msg.text,
+      ts: msg.ts,
+    });
+    if (state.chatMessages.length > CHAT_MAX_CLIENT) {
+      state.chatMessages.shift();
+    }
+    mark("chat");
+  }
+
+  function addSystemLine(text) {
+    state.chatMessages.push({
+      id: `sys-${sysSeq++}`,
+      kind: "system",
+      name: "System",
+      text,
+      ts: Date.now(),
+    });
+    if (state.chatMessages.length > CHAT_MAX_CLIENT) {
+      state.chatMessages.shift();
+    }
+    mark("chat");
+  }
+
+  function setAdminResult(msg) {
+    if (msg.ok) {
+      state.isAdmin = true;
+    }
+    addSystemLine(
+      msg.message || (msg.ok ? "Admin access enabled" : "Admin access denied")
+    );
+    mark("admin", "screen");
+  }
+
+  function clear() {
+    state.chatMessages = [];
+    state.chatResetSeq += 1;
+    mark("chatlog");
+  }
+
+  return { setChatLog, addChatMessage, addSystemLine, setAdminResult, clear };
 }

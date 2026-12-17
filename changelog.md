@@ -1,6 +1,16 @@
 <!-- changelog.md - Additive release changelog for the trading game -->
 # Changelog
 
+## v0.3 (Front End) - 2026-12-17
+- Added World Chat panel (`chat-view.js`, `styles-chat.css`) with plain-text rendering, smart auto-scroll, character counter, 400-char collapse toggles, Tradegod/AI tags, and `/admin PASSWORD` login handling.
+- Added closable Trading Manual panel (`manual.js`, `manual-view.js`) accessible from the header and closing via Escape or Close button.
+- Wired `chat`, `chatlog`, and `admin` protocol messages (`net.js`, `store.js`, `events-log.js`, `app.js`, `index.html`, `styles-layout.css`), and updated front-end `VERSION` in `config.js` to `0.3`.
+
+## v0.3 - 2026-12-17
+- Added persistent world chat (`chat-log.js`, `chat-actions.js`) with 50-message/60,000-char storage caps, control-character stripping, player cooldowns, and round-reset clearing.
+- Added constant-time `ADMIN_PASSWORD` authentication with brute-force lockout (`admin.js`) and per-connection admin tagging.
+- Updated protocol validation and builders (`messages.js`, `room-actions.js`, `game-room.js`, `rules.js`) for `chat`, `chatlog`, and `admin` messages, and bumped Worker version to `0.3`.
+
 ## v0.2.2 - 2026-12-17
 - Connected the front end to the live Worker address.
 

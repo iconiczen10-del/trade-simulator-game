@@ -5,35 +5,23 @@ import { TOKEN_KEY, WS_URL } from "./config.js";
 const BASE_BACKOFF_MS = 1000;
 const MAX_BACKOFF_MS = 15000;
 
+function readToken() {
+  try { return localStorage.getItem(TOKEN_KEY) || ""; } catch { return ""; }
+}
+
+function saveToken(token) {
+  try { localStorage.setItem(TOKEN_KEY, token); } catch { /* ignore */ }
+}
+
+function clearToken() {
+  try { localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
+}
+
 export function createNet(handlers) {
   let socket = null;
   let attempt = 0;
   let reconnectTimer = null;
   let pendingRejoin = false;
-
-  function readToken() {
-    try {
-      return localStorage.getItem(TOKEN_KEY) || "";
-    } catch {
-      return "";
-    }
-  }
-
-  function saveToken(token) {
-    try {
-      localStorage.setItem(TOKEN_KEY, token);
-    } catch {
-      // Ignore storage failures
-    }
-  }
-
-  function clearToken() {
-    try {
-      localStorage.removeItem(TOKEN_KEY);
-    } catch {
-      // Ignore storage failures
-    }
-  }
 
   function sendJson(payload) {
     if (!socket || socket.readyState !== WebSocket.OPEN) {
@@ -44,9 +32,7 @@ export function createNet(handlers) {
   }
 
   function scheduleReconnect() {
-    if (reconnectTimer !== null) {
-      return;
-    }
+    if (reconnectTimer !== null) return;
     const delay = Math.min(
       MAX_BACKOFF_MS,
       BASE_BACKOFF_MS * Math.pow(2, attempt)
@@ -66,38 +52,43 @@ export function createNet(handlers) {
     } catch {
       return;
     }
-    if (!msg || typeof msg !== "object") {
-      return;
-    }
-    if (msg.type === "joined") {
-      pendingRejoin = false;
-      saveToken(msg.token);
-      handlers.onJoined(msg);
-      return;
-    }
-    if (msg.type === "history") {
-      handlers.onHistory(msg);
-      return;
-    }
-    if (msg.type === "state") {
-      handlers.onState(msg);
-      return;
-    }
-    if (msg.type === "error") {
-      if (pendingRejoin) {
+    if (!msg || typeof msg !== "object") return;
+
+    switch (msg.type) {
+      case "joined":
         pendingRejoin = false;
-        clearToken();
-        handlers.onReset(msg.message);
-        return;
-      }
-      handlers.onError(msg.message || "Request rejected");
+        saveToken(msg.token);
+        handlers.onJoined(msg);
+        break;
+      case "history":
+        handlers.onHistory(msg);
+        break;
+      case "state":
+        handlers.onState(msg);
+        break;
+      case "chat":
+        handlers.onChat(msg);
+        break;
+      case "chatlog":
+        handlers.onChatLog(msg);
+        break;
+      case "admin":
+        handlers.onAdmin(msg);
+        break;
+      case "error":
+        if (pendingRejoin) {
+          pendingRejoin = false;
+          clearToken();
+          handlers.onReset(msg.message);
+          return;
+        }
+        handlers.onError(msg.message || "Request rejected");
+        break;
     }
   }
 
   function connect() {
-    if (socket && socket.readyState <= WebSocket.OPEN) {
-      return;
-    }
+    if (socket && socket.readyState <= WebSocket.OPEN) return;
     handlers.onStatus(attempt > 0 ? "reconnecting" : "connecting");
     socket = new WebSocket(WS_URL);
 
@@ -112,9 +103,7 @@ export function createNet(handlers) {
     });
 
     socket.addEventListener("message", (event) => {
-      if (typeof event.data === "string") {
-        handleMessage(event.data);
-      }
+      if (typeof event.data === "string") handleMessage(event.data);
     });
 
     socket.addEventListener("close", (event) => {
@@ -131,9 +120,7 @@ export function createNet(handlers) {
     });
 
     socket.addEventListener("error", () => {
-      if (socket && socket.readyState === WebSocket.OPEN) {
-        socket.close();
-      }
+      if (socket && socket.readyState === WebSocket.OPEN) socket.close();
     });
   }
 
@@ -143,5 +130,7 @@ export function createNet(handlers) {
     clearToken,
     join: (name) => sendJson({ type: "join", name }),
     sendTrade: (type, ticker, qty) => sendJson({ type, ticker, qty }),
+    sendChat: (text) => sendJson({ type: "chat", text }),
+    sendAdmin: (password) => sendJson({ type: "admin", password }),
   };
 }

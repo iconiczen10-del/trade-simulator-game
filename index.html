@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="styles-dashboard.css" />
     <link rel="stylesheet" href="styles-panels.css" />
     <link rel="stylesheet" href="styles-overlays.css" />
+    <link rel="stylesheet" href="styles-chat.css" />
   </head>
   <body>
     <main id="join-screen" class="join-screen">
@@ -48,6 +49,7 @@
         <div class="topbar-brand">
           <span class="brand-title">TickerPit</span>
           <span id="header-player" class="player-tag"></span>
+          <span id="admin-badge" class="admin-badge" hidden>Tradegod</span>
         </div>
         <div class="topbar-meta">
           <span id="header-tick" class="meta-item">Tick 0</span>
@@ -58,6 +60,7 @@
           </span>
           <span class="meta-sep" aria-hidden="true">/</span>
           <span id="app-version" class="version-label"></span>
+          <button id="manual-btn" type="button" class="btn btn-compact">Manual</button>
         </div>
       </header>
 
@@ -126,6 +129,25 @@
           <div id="event-feed" class="event-feed"></div>
         </section>
 
+        <section id="panel-chat" class="panel panel-chat" aria-label="World Chat">
+          <div class="panel-head">
+            <h2>World Chat</h2>
+          </div>
+          <div id="chat-messages" class="chat-messages"></div>
+          <form id="chat-form" class="chat-form" autocomplete="off">
+            <input
+              id="chat-input"
+              type="text"
+              maxlength="300"
+              placeholder="Message everyone (or /admin PASSWORD)..."
+              aria-label="World chat message"
+              disabled
+            />
+            <span id="chat-count" class="chat-count">0/300</span>
+            <button id="chat-send" type="submit" class="btn btn-compact btn-primary" disabled>Send</button>
+          </form>
+        </section>
+
         <section class="panel panel-controls" aria-label="Trade and Command Line">
           <div class="trade-header">
             <span id="trade-ticker" class="trade-ticker">--</span>
@@ -155,6 +177,16 @@
           </form>
         </section>
       </footer>
+    </div>
+
+    <div id="manual-overlay" class="manual-overlay" role="dialog" aria-modal="true" aria-labelledby="manual-title" hidden>
+      <div class="manual-card">
+        <div class="panel-head">
+          <h2 id="manual-title">Trading Manual</h2>
+          <button id="manual-close" type="button" class="btn btn-compact">Close</button>
+        </div>
+        <div id="manual-body" class="manual-body"></div>
+      </div>
     </div>
 
     <div id="winner-overlay" class="winner-overlay" role="dialog" aria-modal="true" hidden>

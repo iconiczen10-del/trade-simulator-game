@@ -1,9 +1,11 @@
 // app.js - Front-end bootstrap wiring network, state store, and dashboard views
 
 import { createBoardView } from "./board-view.js";
+import { createChatView } from "./chat-view.js";
 import { createCommandLine } from "./commands.js";
 import { VERSION } from "./config.js";
 import { createMainChartView } from "./main-chart-view.js";
+import { createManualView } from "./manual-view.js";
 import { createMarketView } from "./market-view.js";
 import { createNet } from "./net.js";
 import { createPortfolioView } from "./portfolio-view.js";
@@ -19,6 +21,7 @@ const joinErrorEl = document.getElementById("join-error");
 const joinVersionEl = document.getElementById("join-version");
 const appVersionEl = document.getElementById("app-version");
 const headerPlayerEl = document.getElementById("header-player");
+const adminBadgeEl = document.getElementById("admin-badge");
 const headerTickEl = document.getElementById("header-tick");
 const joinDotEl = document.getElementById("join-conn-dot");
 const joinConnTextEl = document.getElementById("join-conn-text");
@@ -37,6 +40,9 @@ const net = createNet({
   onJoined: (msg) => store.setJoined(msg),
   onHistory: (msg) => store.setHistory(msg),
   onState: (msg) => store.setState(msg),
+  onChat: (msg) => store.addChatMessage(msg),
+  onChatLog: (msg) => store.setChatLog(msg),
+  onAdmin: (msg) => store.setAdminResult(msg),
   onError: (msg) => store.recordError(msg),
   onReset: (msg) => store.resetSession(msg),
 });
@@ -48,17 +54,20 @@ const marketView = createMarketView(
 const mainChartView = createMainChartView();
 const portfolioView = createPortfolioView((ticker) => store.selectTicker(ticker));
 const boardView = createBoardView();
+const chatView = createChatView(store, net);
 const tradeView = createTradeView(store, net);
 const commandLine = createCommandLine(store, net);
+createManualView();
 
 let lastTickStr = "";
 let lastConn = "";
 
 function renderChrome(state, dirty) {
-  if (dirty.screen) {
+  if (dirty.screen || dirty.admin) {
     joinScreen.hidden = state.joined;
     dashScreen.hidden = !state.joined;
     headerPlayerEl.textContent = state.playerName;
+    adminBadgeEl.hidden = !state.isAdmin;
     joinErrorEl.textContent = state.joinError;
     const ended = state.joined && state.phase === "ended";
     winnerOverlay.hidden = !ended;
@@ -99,6 +108,7 @@ store.subscribe((state, dirty) => {
   mainChartView.render(state, dirty);
   portfolioView.render(state, dirty);
   boardView.render(state, dirty);
+  chatView.render(state, dirty);
   tradeView.render(state, dirty);
   commandLine.render(state, dirty);
 });

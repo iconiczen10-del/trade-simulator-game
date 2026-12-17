@@ -9,6 +9,8 @@ import {
   TOKEN_PATTERN,
 } from "./rules.js";
 
+const CONTROL_CHARS = /[\u0000-\u001F\u007F]/g;
+
 function fail(error) {
   return { ok: false, error };
 }
@@ -33,11 +35,12 @@ export function parseClientMessage(raw) {
   if (!data || typeof data !== "object" || Array.isArray(data)) {
     return fail("Invalid message payload");
   }
+  if (data.type !== "chat" && data.type !== "admin" && raw.length > 1024) {
+    return fail("Message too large");
+  }
 
   if (data.type === "join") {
-    if (typeof data.name !== "string") {
-      return fail("Name is required");
-    }
+    if (typeof data.name !== "string") return fail("Name is required");
     const name = data.name.trim();
     if (!NAME_PATTERN.test(name) || !/[A-Za-z0-9]/.test(name)) {
       return fail("Name must be 3-16 letters, digits, or spaces");
@@ -53,9 +56,7 @@ export function parseClientMessage(raw) {
   }
 
   if (data.type === "buy" || data.type === "sell") {
-    if (!hasTicker(data.ticker)) {
-      return fail("Unknown ticker");
-    }
+    if (!hasTicker(data.ticker)) return fail("Unknown ticker");
     if (
       typeof data.qty !== "number" ||
       !Number.isInteger(data.qty) ||
@@ -68,6 +69,20 @@ export function parseClientMessage(raw) {
       ok: true,
       msg: { type: data.type, ticker: data.ticker, qty: data.qty },
     };
+  }
+
+  if (data.type === "chat") {
+    if (typeof data.text !== "string") return fail("Chat text is required");
+    const text = data.text.replace(CONTROL_CHARS, "").trim();
+    if (!text) return fail("Chat message cannot be empty");
+    return { ok: true, msg: { type: "chat", text } };
+  }
+
+  if (data.type === "admin") {
+    if (typeof data.password !== "string" || data.password.length > 256) {
+      return fail("Invalid admin request");
+    }
+    return { ok: true, msg: { type: "admin", password: data.password } };
   }
 
   return fail("Unknown message type");
@@ -83,6 +98,25 @@ export function buildHistoryMessage(market) {
     prices: market.history,
     tick: market.tick,
   });
+}
+
+export function buildChatLogMessage(messages) {
+  return JSON.stringify({ type: "chatlog", messages });
+}
+
+export function buildChatMessage(entry) {
+  return JSON.stringify({
+    type: "chat",
+    id: entry.id,
+    kind: entry.kind,
+    name: entry.name,
+    text: entry.text,
+    ts: entry.ts,
+  });
+}
+
+export function buildAdminMessage(ok, message) {
+  return JSON.stringify({ type: "admin", ok, message });
 }
 
 export function buildStateMessage(state, player, board) {

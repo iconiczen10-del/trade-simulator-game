@@ -1,6 +1,8 @@
 // room-actions.js - WebSocket command handlers for GameRoom (continuation of game-room.js)
 
+import { clearChatCooldowns } from "./chat-actions.js";
 import {
+  buildChatLogMessage,
   buildErrorMessage,
   buildHistoryMessage,
   buildJoinedMessage,
@@ -8,6 +10,7 @@ import {
 } from "./messages.js";
 import {
   buildBoard,
+  createGameState,
   executeTrade,
   findPlayerByToken,
   joinPlayer,
@@ -27,6 +30,7 @@ export async function handleJoin(room, ws, name) {
   await room.ctx.storage.put("gameState", room.state);
   room.safeSend(ws, buildJoinedMessage(res.player.token, res.player.name));
   room.safeSend(ws, buildHistoryMessage(room.state.market));
+  room.safeSend(ws, buildChatLogMessage(room.chatLog.getMessages()));
   room.broadcastState();
   await room.ensureAlarm();
 }
@@ -41,6 +45,7 @@ export async function handleRejoin(room, ws, token) {
   ws.serializeAttachment({ token: player.token });
   room.safeSend(ws, buildJoinedMessage(player.token, player.name));
   room.safeSend(ws, buildHistoryMessage(room.state.market));
+  room.safeSend(ws, buildChatLogMessage(room.chatLog.getMessages()));
   const board = buildBoard(room.state);
   room.safeSend(ws, buildStateMessage(room.state, player, board));
   await room.ensureAlarm();
@@ -61,4 +66,21 @@ export async function handleTrade(room, ws, side, ticker, qty) {
   await room.ctx.storage.put("gameState", room.state);
   const board = buildBoard(room.state);
   room.safeSend(ws, buildStateMessage(room.state, player, board));
+}
+
+export async function initRoom(room) {
+  const saved = await room.ctx.storage.get("gameState");
+  room.state = saved || createGameState();
+  await room.chatLog.load();
+  await room.adminGuard.load();
+}
+
+export async function resetRoom(room) {
+  room.state = createGameState();
+  await room.ctx.storage.put("gameState", room.state);
+  await room.chatLog.clear();
+  clearChatCooldowns();
+  for (const ws of room.ctx.getWebSockets()) {
+    room.safeClose(ws, 1000, "Round reset");
+  }
 }

@@ -1,7 +1,12 @@
 // store.js - Central client state with requestAnimationFrame batched updates
 
 import { MAX_HISTORY } from "./config.js";
-import { createEventsTracker, createInitialState } from "./events-log.js";
+import {
+  createChatTracker,
+  createEventsTracker,
+  createInitialState,
+  resetSessionState,
+} from "./events-log.js";
 
 export function createStore() {
   const listeners = new Set();
@@ -33,6 +38,7 @@ export function createStore() {
   }
 
   const events = createEventsTracker(state, mark);
+  const chat = createChatTracker(state, mark);
 
   return {
     getState: () => state,
@@ -41,9 +47,17 @@ export function createStore() {
       return () => listeners.delete(fn);
     },
     addEvent: events.pushEvent,
+    setChatLog: chat.setChatLog,
+    addChatMessage: chat.addChatMessage,
+    addChatSystem: chat.addSystemLine,
+    setAdminResult: chat.setAdminResult,
 
     setStatus(status) {
       if (state.connStatus === status) return;
+      if (status !== "live" && state.isAdmin) {
+        state.isAdmin = false;
+        mark("admin", "screen");
+      }
       if (status === "live" && state.connStatus === "reconnecting") {
         events.pushEvent("Connection restored", "good");
       } else if (status === "reconnecting" && state.joined) {
@@ -56,13 +70,14 @@ export function createStore() {
     setJoined(msg) {
       const wasJoined = state.joined;
       state.joined = true;
+      state.isAdmin = false;
       state.playerName = msg.name;
       state.joinError = "";
       events.pushEvent(
         wasJoined ? `Reconnected as ${msg.name}` : `Joined as ${msg.name}`,
         "good"
       );
-      mark("screen", "status");
+      mark("screen", "status", "admin");
     },
 
     setHistory(msg) {
@@ -122,16 +137,10 @@ export function createStore() {
     },
 
     resetSession(message = "") {
-      state.joined = false;
-      state.playerName = "";
-      state.joinError = message;
-      state.phase = "running";
-      state.winner = null;
-      state.you = null;
-      state.worthHistory = [];
-      state.board = [];
+      resetSessionState(state, message);
       events.reset();
-      mark("screen", "status", "board", "portfolio");
+      chat.clear();
+      mark("screen", "status", "board", "portfolio", "admin");
     },
   };
 }

@@ -1,7 +1,9 @@
 // game-room.js - Durable Object game room managing WebSockets and tick alarms
 
 import { DurableObject } from "cloudflare:workers";
-import { handleJoin, handleRejoin, handleTrade } from "./room-actions.js";
+import { createAdminGuard } from "./admin.js";
+import { handleAdmin, handleChat } from "./chat-actions.js";
+import { createChatLog } from "./chat-log.js";
 import { stepMarket } from "./market.js";
 import {
   buildErrorMessage,
@@ -10,22 +12,27 @@ import {
 } from "./messages.js";
 import {
   buildBoard,
-  createGameState,
   evaluateRound,
   findPlayerByToken,
 } from "./players.js";
 import { createRateLimiter } from "./rate-limit.js";
+import {
+  handleJoin,
+  handleRejoin,
+  handleTrade,
+  initRoom,
+  resetRoom,
+} from "./room-actions.js";
 import { RESET_DELAY_MS, TICK_MS } from "./rules.js";
 
 export class GameRoom extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.limiter = createRateLimiter();
+    this.chatLog = createChatLog(this.ctx.storage);
+    this.adminGuard = createAdminGuard(this.ctx.storage);
     this.state = null;
-    this.ctx.blockConcurrencyWhile(async () => {
-      const saved = await this.ctx.storage.get("gameState");
-      this.state = saved || createGameState();
-    });
+    this.ctx.blockConcurrencyWhile(() => initRoom(this));
   }
 
   safeSend(ws, payload) {
@@ -95,6 +102,8 @@ export class GameRoom extends DurableObject {
     const { msg } = parsed;
     if (msg.type === "join") return handleJoin(this, ws, msg.name);
     if (msg.type === "rejoin") return handleRejoin(this, ws, msg.token);
+    if (msg.type === "chat") return handleChat(this, ws, msg.text);
+    if (msg.type === "admin") return handleAdmin(this, ws, msg.password);
     return handleTrade(this, ws, msg.type, msg.ticker, msg.qty);
   }
 
@@ -110,11 +119,7 @@ export class GameRoom extends DurableObject {
     try {
       if (this.state.phase === "ended") {
         if (Date.now() >= (this.state.resetAt || 0)) {
-          this.state = createGameState();
-          await this.ctx.storage.put("gameState", this.state);
-          for (const ws of this.ctx.getWebSockets()) {
-            this.safeClose(ws, 1000, "Round reset");
-          }
+          await resetRoom(this);
           return;
         }
         await this.ctx.storage.setAlarm(this.state.resetAt);
