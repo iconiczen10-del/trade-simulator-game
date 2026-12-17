@@ -1,12 +1,20 @@
 // manual-view.js - Closable Manual modal rendered from manual.js
 
 import { MANUAL_SECTIONS } from "./manual.js";
+import { createManualIcon, createManualLogo } from "./manual-logo.js";
 
 export function createManualView() {
   const openBtn = document.getElementById("manual-btn");
   const overlay = document.getElementById("manual-overlay");
   const closeBtn = document.getElementById("manual-close");
   const bodyEl = document.getElementById("manual-body");
+
+  openBtn.prepend(createManualIcon());
+
+  const logoWrap = document.createElement("div");
+  logoWrap.className = "manual-logo-wrap";
+  logoWrap.appendChild(createManualLogo());
+  bodyEl.appendChild(logoWrap);
 
   for (const section of MANUAL_SECTIONS) {
     const block = document.createElement("section");

@@ -1,4 +1,4 @@
-/* styles-chat.css - World chat panel, tags, admin badge, and Manual modal */
+/* styles-chat.css - World chat panel, tags, and admin badge */
 
 .panel-chat {
   min-height: 0;
@@ -99,50 +99,4 @@
 .btn-compact {
   min-height: 32px;
   padding: 4px 10px;
-}
-
-.manual-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(11, 14, 20, 0.84);
-  display: grid;
-  place-items: center;
-  padding: 16px;
-  z-index: 30;
-}
-
-.manual-card {
-  width: 100%;
-  max-width: 560px;
-  max-height: 85dvh;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.manual-body {
-  padding: 14px 16px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.manual-section h3 {
-  margin: 0 0 6px;
-  font-size: 13px;
-  color: var(--accent);
-}
-
-.manual-section ul {
-  margin: 0;
-  padding-left: 18px;
-  color: var(--text);
-  font-size: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
 }

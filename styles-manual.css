@@ -1,0 +1,77 @@
+/* styles-manual.css - Trading Manual modal, logo emblem, and sections */
+
+.manual-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.manual-btn-icon {
+  flex-shrink: 0;
+}
+
+.manual-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 14, 20, 0.84);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 30;
+}
+
+.manual-card {
+  width: 100%;
+  max-width: 560px;
+  max-height: 85dvh;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.manual-body {
+  padding: 14px 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.manual-logo-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 6px 0 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.manual-logo {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  color: var(--text);
+}
+
+.manual-logo-text {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.manual-section h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.manual-section ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text);
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
