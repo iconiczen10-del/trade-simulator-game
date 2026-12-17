@@ -4,17 +4,6 @@ import { GameRoom } from "./game-room.js";
 
 export { GameRoom };
 
-function isOriginAllowed(origin, allowedRaw) {
-  if (!origin || !allowedRaw) {
-    return false;
-  }
-  const allowed = allowedRaw
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
-  return allowed.includes(origin);
-}
-
 export default {
   async fetch(request, env) {
     try {
@@ -27,7 +16,7 @@ export default {
       }
 
       const origin = request.headers.get("Origin");
-      if (!isOriginAllowed(origin, env.ALLOWED_ORIGIN)) {
+      if (!origin || !env.ALLOWED_ORIGIN || origin !== env.ALLOWED_ORIGIN) {
         return new Response("Forbidden", { status: 403 });
       }
 

@@ -13,4 +13,4 @@ tag = "v1"
 new_sqlite_classes = ["GameRoom"]
 
 [vars]
-ALLOWED_ORIGIN = "https://example.github.io"
+ALLOWED_ORIGIN = "https://iconiczen10-del.github.io"

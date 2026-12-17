@@ -1,6 +1,9 @@
 <!-- changelog.md - Additive release changelog for the trading game -->
 # Changelog
 
+## v0.2.1 - 2026-12-17
+- Set the allowed origin for the GitHub Pages site and synced the version number across the Worker and the front end.
+
 ## v0.2 - 2026-12-16
 - Added static dark-mode trading dashboard front end (`index.html`, `styles-base.css`, `styles-layout.css`, `styles-dashboard.css`, `styles-panels.css`, `styles-overlays.css`, `config.js`, `app.js`) using plain ES modules and system monospace typography.
 - Added WebSocket client with exponential-backoff auto-reconnect and `localStorage` session token recovery (`net.js`), plus `requestAnimationFrame`-batched client state (`store.js`, `events-log.js`).

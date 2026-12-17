@@ -1,6 +1,6 @@
 // rules.js - Game constants, limits, and stock definitions
 
-export const VERSION = "0.1";
+export const VERSION = "0.2.1";
 export const START_CASH = 10000;
 export const BANKRUPT_RATIO = 0.1;
 export const BANKRUPT_THRESHOLD = START_CASH * BANKRUPT_RATIO;
