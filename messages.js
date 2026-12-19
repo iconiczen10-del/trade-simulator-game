@@ -1,10 +1,11 @@
 // messages.js - Incoming message validation and outgoing payload builders
 
+import { parseAuthMessage } from "./auth-parse.js";
+import { parseTargetMessage } from "./target-parse.js";
 import { computeNetWorth } from "./players.js";
 import {
   MAX_MESSAGE_BYTES,
   MAX_QTY,
-  NAME_PATTERN,
   STOCK_MAP,
   TOKEN_PATTERN,
 } from "./rules.js";
@@ -39,13 +40,14 @@ export function parseClientMessage(raw) {
     return fail("Message too large");
   }
 
-  if (data.type === "join") {
-    if (typeof data.name !== "string") return fail("Name is required");
-    const name = data.name.trim();
-    if (!NAME_PATTERN.test(name) || !/[A-Za-z0-9]/.test(name)) {
-      return fail("Name must be 3-16 letters, digits, or spaces");
-    }
-    return { ok: true, msg: { type: "join", name } };
+  if (data.type === "join" || data.type === "login") {
+    return parseAuthMessage(data);
+  }
+  if (data.type === "logout") {
+    return { ok: true, msg: { type: "logout" } };
+  }
+  if (data.type === "profile" || data.type === "kick") {
+    return parseTargetMessage(data);
   }
 
   if (data.type === "rejoin") {
@@ -90,6 +92,10 @@ export function parseClientMessage(raw) {
 
 export function buildJoinedMessage(token, name) {
   return JSON.stringify({ type: "joined", token, name });
+}
+
+export function buildLoggedOutMessage() {
+  return JSON.stringify({ type: "loggedout" });
 }
 
 export function buildHistoryMessage(market) {

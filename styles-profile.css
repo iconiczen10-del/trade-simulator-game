@@ -1,0 +1,103 @@
+/* styles-profile.css - Player profile modal, kicked overlay, clickable board rows, and notice lines */
+
+.board-row-btn {
+  width: 100%;
+  border-left: 0;
+  border-right: 0;
+  border-top: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.board-row-btn:hover {
+  background: var(--surface-alt);
+}
+
+.event-line.ev-warn {
+  color: var(--warn);
+}
+
+.profile-overlay,
+.kicked-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 14, 20, 0.86);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 35;
+}
+
+.profile-card {
+  width: 100%;
+  max-width: 580px;
+  max-height: 86dvh;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.profile-head-left,
+.profile-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.profile-status {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.profile-status.status-active {
+  color: var(--up);
+  border-color: var(--up);
+  background: rgba(34, 197, 94, 0.12);
+}
+
+.profile-status.status-bankrupt {
+  color: var(--down);
+  border-color: var(--down);
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.btn-kick {
+  border-color: var(--down);
+  background: transparent;
+  color: #fecaca;
+}
+
+.btn-kick.is-armed {
+  background: #991b1b;
+  color: #ffffff;
+}
+
+.profile-body {
+  padding: 12px 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.profile-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.profile-section h3 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--accent);
+}

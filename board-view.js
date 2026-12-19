@@ -1,6 +1,6 @@
 // board-view.js - Leaderboard and scrolling event feed view
 
-export function createBoardView() {
+export function createBoardView(onSelectPlayer) {
   const boardEl = document.getElementById("board-list");
   const feedEl = document.getElementById("event-feed");
 
@@ -25,11 +25,15 @@ export function createBoardView() {
     }
 
     list.forEach((entry, idx) => {
-      const row = document.createElement("div");
-      let cls = "board-row";
+      const row = document.createElement("button");
+      row.type = "button";
+      let cls = "board-row board-row-btn";
       if (entry.name === state.playerName) cls += " is-you";
       if (entry.status === "bankrupt") cls += " is-bankrupt";
       row.className = cls;
+      row.addEventListener("click", () => {
+        if (onSelectPlayer) onSelectPlayer(entry.name);
+      });
 
       const left = document.createElement("span");
       left.textContent = `${idx + 1}. ${entry.name}`;

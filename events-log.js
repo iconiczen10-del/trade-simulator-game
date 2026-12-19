@@ -1,6 +1,15 @@
 // events-log.js - Initial state builder, event feed, and chat state trackers
 
-import { CHAT_MAX_CLIENT, MAX_EVENTS } from "./config.js";
+import { CHAT_MAX_CLIENT, MAX_EVENTS, MAX_HISTORY } from "./config.js";
+
+export function appendSeries(list, value, isNewTick) {
+  if (isNewTick || list.length === 0) {
+    list.push(value);
+    if (list.length > MAX_HISTORY) list.shift();
+  } else {
+    list[list.length - 1] = value;
+  }
+}
 
 export function resetSessionState(state, message) {
   state.joined = false;
@@ -12,6 +21,12 @@ export function resetSessionState(state, message) {
   state.you = null;
   state.worthHistory = [];
   state.board = [];
+  state.tick = 0;
+  state.prices = {};
+  state.prevPrices = {};
+  state.history = {};
+  state.selectedTicker = "";
+  state.events = [];
 }
 
 export function createInitialState() {

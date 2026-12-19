@@ -16,13 +16,10 @@ import {
   findPlayerByToken,
 } from "./players.js";
 import { createRateLimiter } from "./rate-limit.js";
-import {
-  handleJoin,
-  handleRejoin,
-  handleTrade,
-  initRoom,
-  resetRoom,
-} from "./room-actions.js";
+import { handleJoin, handleLogin, handleLogout } from "./account-actions.js";
+import { handleKick } from "./kick-actions.js";
+import { handleProfile } from "./profile-actions.js";
+import { handleRejoin, handleTrade, initRoom, resetRoom } from "./room-actions.js";
 import { RESET_DELAY_MS, TICK_MS } from "./rules.js";
 
 export class GameRoom extends DurableObject {
@@ -100,10 +97,14 @@ export class GameRoom extends DurableObject {
       return;
     }
     const { msg } = parsed;
-    if (msg.type === "join") return handleJoin(this, ws, msg.name);
+    if (msg.type === "join") return handleJoin(this, ws, msg.name, msg.password);
+    if (msg.type === "login") return handleLogin(this, ws, msg.name, msg.password);
+    if (msg.type === "logout") return handleLogout(this, ws);
     if (msg.type === "rejoin") return handleRejoin(this, ws, msg.token);
     if (msg.type === "chat") return handleChat(this, ws, msg.text);
     if (msg.type === "admin") return handleAdmin(this, ws, msg.password);
+    if (msg.type === "profile") return handleProfile(this, ws, msg.name);
+    if (msg.type === "kick") return handleKick(this, ws, msg.name);
     return handleTrade(this, ws, msg.type, msg.ticker, msg.qty);
   }
 

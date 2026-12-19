@@ -1,21 +1,10 @@
 // net.js - WebSocket transport, token persistence, and backoff reconnect
 
-import { TOKEN_KEY, WS_URL } from "./config.js";
+import { WS_URL } from "./config.js";
+import { clearToken, readToken, saveToken } from "./session-token.js";
 
 const BASE_BACKOFF_MS = 1000;
 const MAX_BACKOFF_MS = 15000;
-
-function readToken() {
-  try { return localStorage.getItem(TOKEN_KEY) || ""; } catch { return ""; }
-}
-
-function saveToken(token) {
-  try { localStorage.setItem(TOKEN_KEY, token); } catch { /* ignore */ }
-}
-
-function clearToken() {
-  try { localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
-}
 
 export function createNet(handlers) {
   let socket = null;
@@ -60,6 +49,11 @@ export function createNet(handlers) {
         saveToken(msg.token);
         handlers.onJoined(msg);
         break;
+      case "loggedout":
+        pendingRejoin = false;
+        clearToken();
+        handlers.onReset("");
+        break;
       case "history":
         handlers.onHistory(msg);
         break;
@@ -75,11 +69,22 @@ export function createNet(handlers) {
       case "admin":
         handlers.onAdmin(msg);
         break;
+      case "profile":
+        handlers.onProfile(msg);
+        break;
+      case "notice":
+        handlers.onNotice(msg);
+        break;
+      case "kicked":
+        pendingRejoin = false;
+        clearToken();
+        handlers.onKicked(msg);
+        break;
       case "error":
         if (pendingRejoin) {
           pendingRejoin = false;
           clearToken();
-          handlers.onReset(msg.message);
+          handlers.onReset(msg.message || "Session expired. Please log in again.");
           return;
         }
         handlers.onError(msg.message || "Request rejected");
@@ -112,7 +117,7 @@ export function createNet(handlers) {
       if (event.code === 1000 && event.reason === "Round reset") {
         clearToken();
         attempt = 0;
-        handlers.onReset("Round reset. Enter your name to join the next round.");
+        handlers.onReset("Round reset. Create a player or log in to play.");
         connect();
         return;
       }
@@ -128,9 +133,13 @@ export function createNet(handlers) {
     connect,
     hasToken: () => Boolean(readToken()),
     clearToken,
-    join: (name) => sendJson({ type: "join", name }),
+    join: (name, password) => sendJson({ type: "join", name, password }),
+    login: (name, password) => sendJson({ type: "login", name, password }),
+    logout: () => { pendingRejoin = false; clearToken(); return sendJson({ type: "logout" }); },
     sendTrade: (type, ticker, qty) => sendJson({ type, ticker, qty }),
     sendChat: (text) => sendJson({ type: "chat", text }),
     sendAdmin: (password) => sendJson({ type: "admin", password }),
+    requestProfile: (name) => sendJson({ type: "profile", name }),
+    sendKick: (name) => sendJson({ type: "kick", name }),
   };
 }

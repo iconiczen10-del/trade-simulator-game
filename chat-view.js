@@ -1,9 +1,11 @@
 // chat-view.js - World chat panel with smart scroll, counter, and /admin login
 
+import { createAdminCommands } from "./admin-commands.js";
 import { buildChatMessageNode } from "./chat-message.js";
 import { CHAT_MAX_ADMIN, CHAT_MAX_PLAYER } from "./config.js";
 
 export function createChatView(store, net) {
+  const adminCommands = createAdminCommands(store, net);
   const listEl = document.getElementById("chat-messages");
   const formEl = document.getElementById("chat-form");
   const inputEl = document.getElementById("chat-input");
@@ -29,6 +31,11 @@ export function createChatView(store, net) {
     const adminMatch = raw.trim().match(/^\/admin(?:\s+(.*))?$/);
     if (adminMatch) {
       net.sendAdmin(adminMatch[1] || "");
+      inputEl.value = "";
+      syncCounter();
+      return;
+    }
+    if (adminCommands.handleChatCommand(raw)) {
       inputEl.value = "";
       syncCounter();
       return;

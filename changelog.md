@@ -1,6 +1,25 @@
 <!-- changelog.md - Additive release changelog for the trading game -->
 # Changelog
 
+## v0.4 (Front end: profiles and kick) - 2026-12-19
+- Added closable public Profile panel (`profile-view.js`, `profile-tables.js`, `styles-profile.css`, `styles-profile-tables.css`) opened by clicking leaderboard rows (`board-view.js`), with 3-second polling, live holdings valuation, newest-first recent trades, and two-click admin Kick confirmation.
+- Added `/kick NAME` chat interception with repeat confirmation (`admin-commands.js`, `chat-view.js`), room-wide `notice` event feed display, and full-screen `kicked` overlay with saved-token removal (`auth-view.js`, `net.js`, `session-token.js`, `app.js`, `index.html`).
+- Updated `manual.js` with accounts, passwords, logout, public profile visibility, and tradegod removal rules.
+
+## v0.4 (Front end: login and logout) - 2026-12-19
+- Added New player / Log in tabbed join screen with password input (`type="password"`, proper `autocomplete`), immediate password clearing after submit, and header Log out button (`auth-view.js`, `styles-auth.css`, `index.html`).
+- Added `login`, `logout`, and `loggedout` protocol handling with saved-token clearing on logout and failed rejoin (`net.js`), full session state reset on logout (`store.js`, `events-log.js`), and bumped front-end `VERSION` to `0.4` (`config.js`).
+
+## v0.4 (Worker: profiles and kick) - 2026-12-19
+- Added capped per-player trade history recording (`trade-log.js`, `TRADE_HISTORY_KEEP = 50` in `rules.js`) persisted with game state on buy and sell (`players.js`).
+- Added whitelisted public player profile lookup (`profile-actions.js`) and admin-only kick with `kicked` close, room-wide `notice`, and per-round blocked names (`kick-actions.js`).
+- Added `profile` and `kick` message validation (`target-parse.js`, `messages.js`), blocked-name checks on join and login (`account-actions.js`), and routing (`game-room.js`).
+
+## v0.4 (Worker: accounts) - 2026-12-19
+- Added PBKDF2-SHA256 password hashing with random 16-byte salts, constant-time comparison, and per-name failed-login lockout (`account.js`).
+- Added `join` (with password), `login`, and `logout` handlers (`account-actions.js`) and credential validation (`auth-parse.js`), returning `joined` or `loggedout`, keeping `rejoin` unchanged, and closing duplicate sockets on login.
+- Updated message parsing and builders (`messages.js`), room routing and legacy passwordless player cleanup (`game-room.js`, `room-actions.js`, `players.js`), and bumped Worker version and auth limits (`rules.js`).
+
 ## v0.3 (Front End) - 2026-12-17
 - Added World Chat panel (`chat-view.js`, `styles-chat.css`) with plain-text rendering, smart auto-scroll, character counter, 400-char collapse toggles, Tradegod/AI tags, and `/admin PASSWORD` login handling.
 - Added closable Trading Manual panel (`manual.js`, `manual-view.js`) accessible from the header and closing via Escape or Close button.

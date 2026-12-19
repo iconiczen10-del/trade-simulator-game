@@ -2,6 +2,7 @@
 
 import { MAX_HISTORY } from "./config.js";
 import {
+  appendSeries,
   createChatTracker,
   createEventsTracker,
   createInitialState,
@@ -26,15 +27,6 @@ export function createStore() {
   function mark(...keys) {
     for (const k of keys) dirty[k] = true;
     if (!rafId) rafId = requestAnimationFrame(flush);
-  }
-
-  function appendSeries(list, value, isNewTick) {
-    if (isNewTick || list.length === 0) {
-      list.push(value);
-      if (list.length > MAX_HISTORY) list.shift();
-    } else {
-      list[list.length - 1] = value;
-    }
   }
 
   const events = createEventsTracker(state, mark);
@@ -122,6 +114,12 @@ export function createStore() {
       mark("market", "selection", "portfolio", "board", "status", "screen");
     },
 
+    clearJoinError() {
+      if (!state.joinError) return;
+      state.joinError = "";
+      mark("screen");
+    },
+
     recordError(message) {
       if (!state.joined) {
         state.joinError = message;
@@ -140,7 +138,7 @@ export function createStore() {
       resetSessionState(state, message);
       events.reset();
       chat.clear();
-      mark("screen", "status", "board", "portfolio", "admin");
+      mark("screen", "status", "board", "portfolio", "admin", "market", "selection", "events");
     },
   };
 }

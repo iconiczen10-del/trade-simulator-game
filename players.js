@@ -1,6 +1,7 @@
 // players.js - Player lifecycle, trading, net worth, and round state
 
 import { createInitialMarket } from "./market.js";
+import { recordTrade } from "./trade-log.js";
 import {
   BANKRUPT_THRESHOLD,
   MAX_PLAYERS,
@@ -30,6 +31,7 @@ export function createGameState() {
     phase: "running",
     winner: null,
     resetAt: null,
+    blockedNames: [],
   };
 }
 
@@ -44,7 +46,7 @@ export function computeNetWorth(player, prices) {
   return cents / 100;
 }
 
-export function joinPlayer(state, name) {
+export function joinPlayer(state, name, salt, hash) {
   if (state.phase !== "running") {
     return { ok: false, error: "Round has ended, please wait for reset" };
   }
@@ -54,14 +56,17 @@ export function joinPlayer(state, name) {
   }
   const lower = name.toLowerCase();
   if (existing.some((p) => p.name.toLowerCase() === lower)) {
-    return { ok: false, error: "Name is already taken" };
+    return { ok: false, error: "Name is already taken, use login to resume" };
   }
   const token = generateToken();
   const player = {
     token,
     name,
+    salt,
+    hash,
     cash: START_CASH,
     holdings: emptyHoldings(),
+    trades: [],
     status: "active",
   };
   state.players[token] = player;
@@ -93,6 +98,7 @@ export function executeTrade(state, player, side, ticker, qty) {
     }
     player.cash = (cashCents - totalCents) / 100;
     player.holdings[ticker] = (player.holdings[ticker] || 0) + qty;
+    recordTrade(player, "buy", ticker, qty, price);
     return { ok: true };
   }
 
@@ -102,6 +108,7 @@ export function executeTrade(state, player, side, ticker, qty) {
   }
   player.cash = (cashCents + totalCents) / 100;
   player.holdings[ticker] = owned - qty;
+  recordTrade(player, "sell", ticker, qty, price);
   return { ok: true };
 }
 

@@ -1,0 +1,42 @@
+/* styles-auth.css - Join/Log in mode switcher tabs and password field spacing */
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 3px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.auth-tab {
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--muted);
+  padding: 7px 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.auth-tab:hover {
+  color: var(--text);
+}
+
+.auth-tab.is-active {
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.btn-logout {
+  border-color: var(--border);
+  background: transparent;
+  color: var(--muted);
+}
+
+.btn-logout:hover {
+  color: var(--text);
+  background: var(--surface-alt);
+}

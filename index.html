@@ -16,6 +16,9 @@
     <link rel="stylesheet" href="styles-overlays.css" />
     <link rel="stylesheet" href="styles-chat.css" />
     <link rel="stylesheet" href="styles-manual.css" />
+    <link rel="stylesheet" href="styles-auth.css" />
+    <link rel="stylesheet" href="styles-profile.css" />
+    <link rel="stylesheet" href="styles-profile-tables.css" />
   </head>
   <body>
     <main id="join-screen" class="join-screen">
@@ -29,14 +32,33 @@
           <span id="join-conn-dot" class="conn-dot"></span>
           <span id="join-conn-text" class="conn-text">Connecting...</span>
         </div>
-        <form id="join-form" class="join-form" autocomplete="off">
+        <div class="auth-tabs" role="tablist" aria-label="Account mode">
+          <button id="tab-join" type="button" class="auth-tab is-active" role="tab" aria-selected="true">
+            New player
+          </button>
+          <button id="tab-login" type="button" class="auth-tab" role="tab" aria-selected="false">
+            Log in
+          </button>
+        </div>
+        <form id="join-form" class="join-form" autocomplete="on">
           <label for="join-name" class="field-label">Trader name (3-16 characters)</label>
           <input
             id="join-name"
             type="text"
             minlength="3"
             maxlength="16"
+            autocomplete="username"
             placeholder="e.g. Ace Trader"
+            required
+          />
+          <label for="join-password" class="field-label">Password (6-64 characters)</label>
+          <input
+            id="join-password"
+            type="password"
+            minlength="6"
+            maxlength="64"
+            autocomplete="new-password"
+            placeholder="Enter password"
             required
           />
           <button id="join-btn" type="submit" class="btn btn-primary">Join Exchange</button>
@@ -62,6 +84,7 @@
           <span class="meta-sep" aria-hidden="true">/</span>
           <span id="app-version" class="version-label"></span>
           <button id="manual-btn" type="button" class="btn btn-compact manual-btn">Manual</button>
+          <button id="logout-btn" type="button" class="btn btn-compact btn-logout" hidden>Log out</button>
         </div>
       </header>
 
@@ -187,6 +210,65 @@
           <button id="manual-close" type="button" class="btn btn-compact">Close</button>
         </div>
         <div id="manual-body" class="manual-body"></div>
+      </div>
+    </div>
+
+    <div id="profile-overlay" class="profile-overlay" role="dialog" aria-modal="true" aria-labelledby="profile-name" hidden>
+      <div class="profile-card">
+        <div class="panel-head">
+          <div class="profile-head-left">
+            <h2 id="profile-name">Trader</h2>
+            <span id="profile-status" class="profile-status">active</span>
+          </div>
+          <div class="profile-head-actions">
+            <button id="profile-kick-btn" type="button" class="btn btn-compact btn-kick" hidden>Kick</button>
+            <button id="profile-close" type="button" class="btn btn-compact">Close</button>
+          </div>
+        </div>
+        <div class="profile-body">
+          <div class="profile-metrics">
+            <div class="metric-cell">
+              <span class="metric-label">Cash</span>
+              <span id="profile-cash" class="metric-value">$0.00</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Net Worth</span>
+              <span id="profile-worth" class="metric-value">$0.00</span>
+            </div>
+          </div>
+          <section class="profile-section">
+            <h3>Holdings</h3>
+            <div class="profile-table-wrap">
+              <table class="profile-table">
+                <thead>
+                  <tr><th>Ticker</th><th class="num">Shares</th><th class="num">Value</th></tr>
+                </thead>
+                <tbody id="profile-holdings"></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="profile-section">
+            <h3>Recent Trades</h3>
+            <div class="profile-table-wrap">
+              <table class="profile-table">
+                <thead>
+                  <tr><th>Time</th><th>Side</th><th>Ticker</th><th class="num">Shares</th><th class="num">Price</th></tr>
+                </thead>
+                <tbody id="profile-trades"></tbody>
+              </table>
+            </div>
+          </section>
+          <p id="profile-note" class="profile-note" role="status"></p>
+        </div>
+      </div>
+    </div>
+
+    <div id="kicked-overlay" class="kicked-overlay" role="alertdialog" aria-modal="true" aria-labelledby="kicked-title" hidden>
+      <div class="winner-card kicked-card">
+        <p class="winner-kicker">Removed from Round</p>
+        <h2 id="kicked-title">Removed by Tradegod</h2>
+        <p id="kicked-message" class="winner-sub">You were removed by tradegod.</p>
+        <button id="kicked-dismiss" type="button" class="btn btn-primary">Back to Sign In</button>
       </div>
     </div>
 

@@ -1,6 +1,6 @@
 // rules.js - Game constants, limits, and stock definitions
 
-export const VERSION = "0.3";
+export const VERSION = "0.4";
 export const START_CASH = 10000;
 export const BANKRUPT_RATIO = 0.1;
 export const BANKRUPT_THRESHOLD = START_CASH * BANKRUPT_RATIO;
@@ -21,6 +21,12 @@ export const CHAT_COOLDOWN_MS = 1500;
 export const CHAT_STORE_MAX_CHARS = 60000;
 export const ADMIN_MAX_FAILS = 5;
 export const ADMIN_LOCK_MS = 60000;
+export const PASSWORD_MIN = 6;
+export const PASSWORD_MAX = 64;
+export const PBKDF2_ITERATIONS = 100000;
+export const LOGIN_MAX_FAILS = 5;
+export const LOGIN_LOCK_MS = 60000;
+export const TRADE_HISTORY_KEEP = 50;
 export const NAME_PATTERN = /^[A-Za-z0-9 ]{3,16}$/;
 export const TOKEN_PATTERN = /^[a-f0-9]{48}$/;
 

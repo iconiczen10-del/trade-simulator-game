@@ -36,11 +36,29 @@ export const MANUAL_SECTIONS = [
     ],
   },
   {
-    title: "World Chat",
+    title: "Accounts & Login",
+    lines: [
+      "Create a new trader with a unique name (3-16 characters) and password (6-64 characters).",
+      "Use the Log in tab to resume an existing account during the current round.",
+      "Click Log out to sign out on this device; your trader stays in the round with all cash and shares intact.",
+      "Only your session token is saved in this browser. Your password is never stored or shown to anyone.",
+    ],
+  },
+  {
+    title: "Public Profiles",
+    lines: [
+      "Click any player on the Leaderboard to open their public profile.",
+      "All players' cash, net worth, share holdings, and recent trades are public to everyone in the round.",
+      "Open profiles refresh automatically every 3 seconds until you close them.",
+    ],
+  },
+  {
+    title: "World Chat & Moderation",
     lines: [
       "Send messages to all joined traders using the World Chat box and press Enter.",
       "Player messages are capped at 300 characters with a short cooldown between messages.",
       "Messages over 400 characters collapse automatically with a show more / show less toggle.",
+      "Tradegod can remove players from a round. Removed players are disconnected and blocked from using that name until the next round.",
     ],
   },
 ];

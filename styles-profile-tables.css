@@ -1,0 +1,56 @@
+/* styles-profile-tables.css - Profile holdings/trades tables and kicked overlay */
+
+.profile-table-wrap {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow-x: auto;
+}
+
+.profile-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.profile-table th,
+.profile-table td {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.profile-table th {
+  color: var(--muted);
+  font-size: 11px;
+  background: var(--surface-alt);
+}
+
+.profile-table .num {
+  text-align: right;
+}
+
+.profile-empty {
+  color: var(--muted);
+  text-align: center !important;
+}
+
+.side-buy {
+  color: var(--up);
+  font-weight: 700;
+}
+
+.side-sell {
+  color: var(--down);
+  font-weight: 700;
+}
+
+.profile-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.kicked-card h2 {
+  color: var(--down);
+}
